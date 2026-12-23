@@ -10,9 +10,22 @@ db.version(1).stores({
 });
 
 export async function seedInitialData() {
-  if (typeof window !== 'undefined' && !localStorage.getItem('tripnote_cleared_v2')) {
+  if (typeof window === 'undefined') return;
+  let hasSeeded;
+  try {
+    hasSeeded = localStorage.getItem('tripnote_cleared_v2');
+  } catch {
+    // Safari private browsing can deny localStorage. Keep the IndexedDB data and
+    // allow the app to continue instead of treating storage denial as a load error.
+    return;
+  }
+  if (!hasSeeded) {
     await clearAllData();
-    localStorage.setItem('tripnote_cleared_v2', '1');
+    try {
+      localStorage.setItem('tripnote_cleared_v2', '1');
+    } catch {
+      // The clear marker is only a one-time migration guard, not app storage.
+    }
   }
 }
 

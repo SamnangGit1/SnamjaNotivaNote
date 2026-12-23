@@ -311,9 +311,13 @@ export default function NoteEditor({
   const [textBoxDraft, setTextBoxDraft] = useState(null);
   const saveTimerRef = useRef(null);
   const currentNoteIdRef = useRef(null);
+  const pendingEditorContentRef = useRef(null);
   const textBoxDrawStartRef = useRef(null);
 
   const editor = useEditor({
+    // Create the ProseMirror view after the React component mounts. This avoids
+    // exposing a half-mounted editor to effects during Safari/WebKit startup.
+    immediatelyRender: false,
     parseOptions: { preserveWhitespace: 'full' },
     extensions: [
       StarterKit,
@@ -438,19 +442,26 @@ export default function NoteEditor({
   useEffect(() => {
     if (!note) {
       currentNoteIdRef.current = null;
+      pendingEditorContentRef.current = null;
       setTitle('');
-      editor?.commands.setContent('');
+      if (editor && !editor.isDestroyed) editor.commands.setContent('');
       return;
     }
 
     if (currentNoteIdRef.current !== note.id) {
       currentNoteIdRef.current = note.id;
       setTitle(note.title || '');
-      if (editor && editor.getHTML() !== (note.content || '')) {
-        editor.commands.setContent(note.content || '', false, {
+      pendingEditorContentRef.current = { id: note.id, content: note.content || '' };
+    }
+
+    const pendingContent = pendingEditorContentRef.current;
+    if (editor && !editor.isDestroyed && pendingContent?.id === note.id) {
+      if (editor.getHTML() !== pendingContent.content) {
+        editor.commands.setContent(pendingContent.content, false, {
           preserveWhitespace: 'full',
         });
       }
+      pendingEditorContentRef.current = null;
     }
   }, [note, editor]);
 

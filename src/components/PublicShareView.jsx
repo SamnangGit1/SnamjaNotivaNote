@@ -62,7 +62,7 @@ export default function PublicShareView({ shareId }) {
 
   if (loading) {
     return (
-      <div className="flex h-screen items-center justify-center bg-stone-50 dark:bg-neutral-950">
+      <div className="flex h-dvh items-center justify-center bg-stone-50 dark:bg-neutral-950">
         <Loader2 className="h-7 w-7 animate-spin text-amber-500" />
       </div>
     );
@@ -70,7 +70,7 @@ export default function PublicShareView({ shareId }) {
 
   if (error || !note) {
     return (
-      <div className="flex h-screen flex-col items-center justify-center bg-stone-50 p-6 text-center dark:bg-neutral-950">
+      <div className="flex h-dvh flex-col items-center justify-center bg-stone-50 p-6 text-center dark:bg-neutral-950">
         <p className="text-sm font-semibold text-red-500">{error}</p>
       </div>
     );
@@ -87,7 +87,7 @@ export default function PublicShareView({ shareId }) {
     };
 
     return (
-      <div className="h-screen w-screen overflow-hidden bg-stone-50 dark:bg-neutral-950">
+      <div className="h-dvh w-screen overflow-hidden bg-stone-50 dark:bg-neutral-950">
         <NoteEditor
           note={editorNote}
           folders={[{ id: 'shared', name: 'Shared Note' }]}

@@ -9,29 +9,38 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="Notiva Notes" />
     <link rel="manifest" href="/manifest.webmanifest" />
-    <title>ស្នាមចារ Notiva Notes</title>
-    <meta name="description" content="Create, organize, and share rich notes with drawings, tables, and Khmer & English typography in one private workspace." />
+    <link rel="canonical" href="https://snamja-notiva-note.vercel.app/" />
+    <title>ស្នាមចារ | Snamja Notiva Note</title>
+    <meta name="description" content="A modern note-taking application for writing, organizing, and managing your notes." />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="en_US" />
-    <meta property="og:site_name" content="ស្នាមចារ Notiva Notes" />
+    <meta property="og:site_name" content="ស្នាមចារ | Snamja Notiva Note" />
     <meta property="og:url" content="https://snamja-notiva-note.vercel.app/" />
-    <meta property="og:title" content="ស្នាមចារ Notiva Notes | Rich Notes & Workspace" />
-    <meta property="og:description" content="Create, organize, and share rich notes with drawings, tables, and Khmer & English typography in one private workspace." />
-    <meta property="og:image" content="https://snamja-notiva-note.vercel.app/logo%20(2).png" />
+    <meta property="og:title" content="ស្នាមចារ | Snamja Notiva Note" />
+    <meta property="og:description" content="A modern note-taking application for writing, organizing, and managing your notes." />
+    <meta property="og:image" content="https://snamja-notiva-note.vercel.app/snamja-notiva-social.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:type" content="image/png" />
     <meta property="og:image:alt" content="Snamja Notiva Notes logo" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="ស្នាមចារ Notiva Notes | Rich Notes & Workspace" />
-    <meta name="twitter:description" content="Create, organize, and share rich notes with drawings, tables, and Khmer & English typography in one private workspace." />
-    <meta name="twitter:image" content="https://snamja-notiva-note.vercel.app/logo%20(2).png" />
-    <meta name="twitter:image:alt" content="Snamja Notiva Notes logo" />
-    <link rel="icon" type="image/png" href="/logo%20(2).png" />
-    <link rel="apple-touch-icon" href="/logo%20(2).png" />
+    <meta name="twitter:title" content="ស្នាមចារ | Snamja Notiva Note" />
+    <meta name="twitter:description" content="A modern note-taking application for writing, organizing, and managing your notes." />
+    <meta name="twitter:image" content="https://snamja-notiva-note.vercel.app/snamja-notiva-social.png" />
+    <meta name="twitter:image:alt" content="Snamja Notiva Note logo and app name" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       href="https://fonts.googleapis.com/css2?family=Battambang:wght@400;700&family=Inter:wght@400;500;600;700&family=Kantumruy+Pro:wght@400;500;600;700&family=Moul&family=Noto+Sans+Khmer:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&family=Roboto:wght@400;500;700&family=Siemreap&display=swap"
       rel="stylesheet"
     />
+    <script>
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
+      }
+    </script>
   </head>
   <body class="antialiased selection:bg-amber-200 selection:text-amber-950 dark:selection:bg-amber-500/30 dark:selection:text-amber-100">
     <div id="root"></div>

@@ -99,7 +99,7 @@ export default function App() {
   }
 
   return (
-    <div className="h-dvh w-screen overflow-hidden flex bg-stone-50 dark:bg-neutral-950 text-stone-900 dark:text-neutral-100">
+    <div className="safe-area-app h-dvh w-screen overflow-hidden flex bg-stone-50 dark:bg-neutral-950 text-stone-900 dark:text-neutral-100">
       {/* Desktop Sidebar */}
       <div className="hidden md:block w-60 shrink-0 h-full">
         <Sidebar

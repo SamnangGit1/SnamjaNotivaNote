@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Search,
   Plus,
@@ -11,6 +11,7 @@ import {
   Menu,
   Share,
   X,
+  Download,
 } from 'lucide-react';
 import { formatNoteDate, groupNotesByDate } from '../utils/dateUtils';
 
@@ -32,12 +33,63 @@ export default function NoteList({
   onOpenMobileSidebar,
   className = '',
 }) {
+  const [installEvent, setInstallEvent] = useState(null);
   const [showInstallHint, setShowInstallHint] = useState(() => {
     if (typeof navigator === 'undefined') return false;
+    const standalone = window.matchMedia?.('(display-mode: standalone)').matches || navigator.standalone;
     const isAppleMobile = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
       (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-    return isAppleMobile && !navigator.standalone;
+    try {
+      return isAppleMobile && !standalone && localStorage.getItem('notiva-install-dismissed') !== '1';
+    } catch {
+      return isAppleMobile && !standalone;
+    }
   });
+  const [showInstallSteps, setShowInstallSteps] = useState(false);
+
+  useEffect(() => {
+    let dismissed = false;
+    try {
+      dismissed = localStorage.getItem('notiva-install-dismissed') === '1';
+    } catch {
+      // Storage may be unavailable in a private browsing context.
+    }
+    const onBeforeInstall = (event) => {
+      event.preventDefault();
+      setInstallEvent(event);
+      if (!dismissed) setShowInstallHint(true);
+    };
+    const onInstalled = () => {
+      setInstallEvent(null);
+      setShowInstallHint(false);
+    };
+    window.addEventListener('beforeinstallprompt', onBeforeInstall);
+    window.addEventListener('appinstalled', onInstalled);
+    return () => {
+      window.removeEventListener('beforeinstallprompt', onBeforeInstall);
+      window.removeEventListener('appinstalled', onInstalled);
+    };
+  }, []);
+
+  const dismissInstallHint = () => {
+    setShowInstallHint(false);
+    try {
+      localStorage.setItem('notiva-install-dismissed', '1');
+      sessionStorage.setItem('notiva-install-dismissed', '1');
+    } catch {
+      // Dismissal remains in component state when storage is unavailable.
+    }
+  };
+
+  const installApp = async () => {
+    if (!installEvent) return;
+    await installEvent.prompt();
+    const result = await installEvent.userChoice;
+    if (result.outcome !== 'accepted') {
+      setInstallEvent(null);
+      setShowInstallHint(false);
+    }
+  };
 
   const getFilterTitle = () => {
     if (activeFilter === 'all') return 'All Notes';
@@ -63,20 +115,39 @@ export default function NoteList({
       {/* Header */}
       <div className="px-4 pt-4 pb-3 border-b border-stone-100 dark:border-neutral-900 space-y-3">
         {showInstallHint && (
-          <div className="md:hidden flex items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2.5 text-amber-950 dark:border-amber-900/70 dark:bg-amber-950/40 dark:text-amber-100">
-            <Share className="mt-0.5 h-4 w-4 shrink-0" />
-            <p className="flex-1 text-xs leading-relaxed">
-              <span className="font-semibold">Add Notiva Notes to your Home Screen:</span>{' '}
-              tap Share in your browser, then choose <span className="font-semibold">Add to Home Screen</span>.
-            </p>
-            <button
-              type="button"
-              onClick={() => setShowInstallHint(false)}
-              className="rounded p-0.5 text-amber-800/70 hover:bg-amber-100 dark:text-amber-200/70 dark:hover:bg-amber-900/60"
-              aria-label="Dismiss install instructions"
-            >
-              <X className="h-4 w-4" />
-            </button>
+          <div className="md:hidden rounded-xl border border-amber-200 bg-amber-50 px-3 py-2.5 text-amber-950 dark:border-amber-900/70 dark:bg-amber-950/40 dark:text-amber-100">
+            <div className="flex items-start gap-2.5">
+              {installEvent ? <Download className="mt-0.5 h-4 w-4 shrink-0" /> : <Share className="mt-0.5 h-4 w-4 shrink-0" />}
+              <div className="flex-1">
+                <p className="text-xs font-semibold">Install ស្នាមចារ</p>
+                <p className="mt-0.5 text-xs leading-relaxed">Get faster access to your notes from your Home Screen.</p>
+              </div>
+              <button
+                type="button"
+                onClick={dismissInstallHint}
+                className="rounded p-0.5 text-amber-800/70 hover:bg-amber-100 dark:text-amber-200/70 dark:hover:bg-amber-900/60"
+                aria-label="Maybe later"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <div className="mt-2 flex items-center gap-2 pl-6">
+              {installEvent ? (
+                <button type="button" onClick={installApp} className="rounded-lg bg-amber-600 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-amber-700">Install App</button>
+              ) : (
+                <button type="button" onClick={() => setShowInstallSteps((value) => !value)} className="rounded-lg bg-amber-600 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-amber-700">
+                  {showInstallSteps ? 'Hide steps' : 'How to Install'}
+                </button>
+              )}
+              <button type="button" onClick={dismissInstallHint} className="rounded-lg px-2.5 py-1.5 text-xs font-medium text-amber-900/80 hover:bg-amber-100 dark:text-amber-100/80 dark:hover:bg-amber-900/60">Maybe Later</button>
+            </div>
+            {showInstallSteps && !installEvent && (
+              <ol className="ml-10 mt-2 list-decimal space-y-0.5 text-xs leading-relaxed">
+                <li>Open this website in Safari.</li>
+                <li>Tap the Share button.</li>
+                <li>Select Add to Home Screen, then tap Add.</li>
+              </ol>
+            )}
           </div>
         )}
         <div className="flex items-center justify-between">

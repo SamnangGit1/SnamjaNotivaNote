@@ -55,6 +55,27 @@ export default function ShareModal({ isOpen, onClose, note, onPublished }) {
     setTimeout(() => setCopiedKey(''), 2000);
   };
 
+  const copyText = async (text) => {
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(text);
+        return;
+      }
+    } catch {
+      // Continue to the selection-based fallback used by older Safari contexts.
+    }
+    const field = document.createElement('textarea');
+    field.value = text;
+    field.setAttribute('readonly', '');
+    field.style.position = 'fixed';
+    field.style.opacity = '0';
+    document.body.appendChild(field);
+    field.select();
+    const copied = document.execCommand('copy');
+    field.remove();
+    if (!copied) throw new Error('Clipboard access is unavailable in this browser.');
+  };
+
   const handlePublish = async () => {
     setLoading(true);
     setError('');
@@ -71,13 +92,21 @@ export default function ShareModal({ isOpen, onClose, note, onPublished }) {
 
   const handleCopyLink = async () => {
     if (!shareUrl) return;
-    await navigator.clipboard.writeText(shareUrl);
-    markCopied('link');
+    try {
+      await copyText(shareUrl);
+      markCopied('link');
+    } catch (err) {
+      setError(err.message);
+    }
   };
 
   const handleCopyPlainText = async () => {
-    await navigator.clipboard.writeText(fullPlainText);
-    markCopied('text');
+    try {
+      await copyText(fullPlainText);
+      markCopied('text');
+    } catch (err) {
+      setError(err.message);
+    }
   };
 
   const handleCopyRichText = async () => {
@@ -91,7 +120,7 @@ export default function ShareModal({ isOpen, onClose, note, onPublished }) {
         }),
       ]);
     } catch {
-      await navigator.clipboard.writeText(fullPlainText);
+      await copyText(fullPlainText);
     }
     markCopied('rich');
   };
