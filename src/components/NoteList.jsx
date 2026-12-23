@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   Search,
   Plus,
@@ -9,6 +9,8 @@ import {
   RotateCcw,
   Copy,
   Menu,
+  Share,
+  X,
 } from 'lucide-react';
 import { formatNoteDate, groupNotesByDate } from '../utils/dateUtils';
 
@@ -30,6 +32,13 @@ export default function NoteList({
   onOpenMobileSidebar,
   className = '',
 }) {
+  const [showInstallHint, setShowInstallHint] = useState(() => {
+    if (typeof navigator === 'undefined') return false;
+    const isAppleMobile = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    return isAppleMobile && !navigator.standalone;
+  });
+
   const getFilterTitle = () => {
     if (activeFilter === 'all') return 'All Notes';
     if (activeFilter === 'pinned') return 'Pinned Notes';
@@ -53,6 +62,23 @@ export default function NoteList({
     >
       {/* Header */}
       <div className="px-4 pt-4 pb-3 border-b border-stone-100 dark:border-neutral-900 space-y-3">
+        {showInstallHint && (
+          <div className="md:hidden flex items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2.5 text-amber-950 dark:border-amber-900/70 dark:bg-amber-950/40 dark:text-amber-100">
+            <Share className="mt-0.5 h-4 w-4 shrink-0" />
+            <p className="flex-1 text-xs leading-relaxed">
+              <span className="font-semibold">Add Notiva Notes to your Home Screen:</span>{' '}
+              tap Share in your browser, then choose <span className="font-semibold">Add to Home Screen</span>.
+            </p>
+            <button
+              type="button"
+              onClick={() => setShowInstallHint(false)}
+              className="rounded p-0.5 text-amber-800/70 hover:bg-amber-100 dark:text-amber-200/70 dark:hover:bg-amber-900/60"
+              aria-label="Dismiss install instructions"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+        )}
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             {onOpenMobileSidebar && (

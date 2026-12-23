@@ -81,7 +81,7 @@ export default function App() {
 
   if (loading) {
     return (
-      <div className="h-screen w-screen flex flex-col items-center justify-center bg-stone-50 dark:bg-neutral-950 text-stone-500">
+      <div className="h-dvh w-screen flex flex-col items-center justify-center bg-stone-50 dark:bg-neutral-950 text-stone-500">
         <Loader2 className="w-8 h-8 animate-spin text-amber-500 mb-3" />
         <p className="text-sm font-medium">Loading your workspace...</p>
       </div>
@@ -90,7 +90,7 @@ export default function App() {
 
   if (error) {
     return (
-      <div className="h-screen w-screen flex flex-col items-center justify-center bg-stone-50 dark:bg-neutral-950 text-red-500 p-6 text-center">
+      <div className="h-dvh w-screen flex flex-col items-center justify-center bg-stone-50 dark:bg-neutral-950 text-red-500 p-6 text-center">
         <AlertTriangle className="w-10 h-10 mb-3" />
         <h2 className="text-base font-semibold">Failed to load notes</h2>
         <p className="text-sm text-stone-500 mt-1">{error}</p>
@@ -99,7 +99,7 @@ export default function App() {
   }
 
   return (
-    <div className="h-screen w-screen overflow-hidden flex bg-stone-50 dark:bg-neutral-950 text-stone-900 dark:text-neutral-100">
+    <div className="h-dvh w-screen overflow-hidden flex bg-stone-50 dark:bg-neutral-950 text-stone-900 dark:text-neutral-100">
       {/* Desktop Sidebar */}
       <div className="hidden md:block w-60 shrink-0 h-full">
         <Sidebar

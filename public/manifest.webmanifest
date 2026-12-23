@@ -1,6 +1,8 @@
 {
   "name": "ស្នាមចារ Notiva Notes",
   "short_name": "Notiva Notes",
+  "id": "/",
+  "description": "Create, organize, and share rich notes in your Snamja Notiva Notes workspace.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#fafaf9",
