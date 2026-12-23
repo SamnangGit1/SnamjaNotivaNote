@@ -11,9 +11,6 @@ import PublicShareView from './components/PublicShareView';
 
 export default function App() {
   const shareId = new URLSearchParams(window.location.search).get('share');
-  if (shareId) {
-    return <PublicShareView shareId={shareId} />;
-  }
   const {
     notes,
     folders,
@@ -54,6 +51,10 @@ export default function App() {
       document.documentElement.classList.toggle('dark', savedTheme === 'dark');
     });
   }, []);
+
+  if (shareId) {
+    return <PublicShareView shareId={shareId} />;
+  }
 
   const toggleTheme = async () => {
     const next = theme === 'dark' ? 'light' : 'dark';

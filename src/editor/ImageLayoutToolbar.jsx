@@ -10,6 +10,8 @@ import {
   WrapText,
   Layers,
   Image as ImageIcon,
+  Type,
+  Sparkles,
 } from 'lucide-react';
 
 const LAYOUT_OPTIONS = [
