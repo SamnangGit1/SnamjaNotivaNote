@@ -128,9 +128,14 @@ export default function FloatingCanvasLayer({
     const origY = obj.y;
     const rect = containerRef.current?.getBoundingClientRect();
 
-    const onMove = (ev) => {
-      let nextX = origX + (ev.clientX - startX);
-      let nextY = origY + (ev.clientY - startY);
+    let rafId = null;
+    let latestEv = null;
+
+    const applyMove = () => {
+      rafId = null;
+      if (!latestEv) return;
+      let nextX = origX + (latestEv.clientX - startX);
+      let nextY = origY + (latestEv.clientY - startY);
       let snapX = null;
       let snapY = null;
 
@@ -145,14 +150,27 @@ export default function FloatingCanvasLayer({
       updateObj(obj.id, { x: Math.round(nextX), y: Math.round(nextY) });
     };
 
+    const onMove = (ev) => {
+      latestEv = ev;
+      if (rafId === null) {
+        rafId = requestAnimationFrame(applyMove);
+      }
+    };
+
     const onUp = () => {
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
       setSnapLines({ x: null, y: null });
       window.removeEventListener('pointermove', onMove);
       window.removeEventListener('pointerup', onUp);
+      window.removeEventListener('pointercancel', onUp);
     };
 
     window.addEventListener('pointermove', onMove);
     window.addEventListener('pointerup', onUp);
+    window.addEventListener('pointercancel', onUp);
   };
 
   const startResize = (e, obj, dir) => {
@@ -252,7 +270,7 @@ export default function FloatingCanvasLayer({
                 transform: `rotate(${obj.rotation || 0}deg) scaleX(${obj.flipX ? -1 : 1})`,
                 opacity: obj.opacity ?? 1,
               }}
-              className={`pointer-events-auto absolute select-none ${
+              className={`pointer-events-auto absolute select-none touch-none ${
                 obj.locked ? 'cursor-not-allowed' : 'cursor-move'
               } ${isSelected ? 'ring-2 ring-amber-500' : ''}`}
             >
