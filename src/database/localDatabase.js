@@ -9,6 +9,14 @@ db.version(1).stores({
   preferences: 'key',
 });
 
+db.version(2).stores({
+  notes: 'id, folderId, isPinned, isDraft, isDeleted, updatedAt, createdAt, title',
+  documents: 'id, folderId, isPinned, isDraft, isDeleted, updatedAt, createdAt, title',
+  folders: 'id, name, createdAt',
+  attachments: 'id, noteId, type, createdAt',
+  preferences: 'key',
+});
+
 export async function seedInitialData() {
   if (typeof window === 'undefined') return;
   let hasSeeded;
