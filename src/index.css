@@ -25,12 +25,6 @@
   }
 }
 
-.safe-area-app {
-  box-sizing: border-box;
-  padding: env(safe-area-inset-top) env(safe-area-inset-right)
-    env(safe-area-inset-bottom) env(safe-area-inset-left);
-}
-
 /* Custom subtle scrollbars */
 ::-webkit-scrollbar {
   width: 6px;
@@ -349,4 +343,12 @@
 .ProseMirror img.ProseMirror-selectednode {
   outline: 2.5px solid #f59e0b;
   outline-offset: 2px;
+}
+
+
+.ProseMirror a {
+  color: #f59e0b;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
 }

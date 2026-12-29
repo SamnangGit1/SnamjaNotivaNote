@@ -55,27 +55,6 @@ export default function ShareModal({ isOpen, onClose, note, onPublished }) {
     setTimeout(() => setCopiedKey(''), 2000);
   };
 
-  const copyText = async (text) => {
-    try {
-      if (navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(text);
-        return;
-      }
-    } catch {
-      // Continue to the selection-based fallback used by older Safari contexts.
-    }
-    const field = document.createElement('textarea');
-    field.value = text;
-    field.setAttribute('readonly', '');
-    field.style.position = 'fixed';
-    field.style.opacity = '0';
-    document.body.appendChild(field);
-    field.select();
-    const copied = document.execCommand('copy');
-    field.remove();
-    if (!copied) throw new Error('Clipboard access is unavailable in this browser.');
-  };
-
   const handlePublish = async () => {
     setLoading(true);
     setError('');
@@ -92,21 +71,13 @@ export default function ShareModal({ isOpen, onClose, note, onPublished }) {
 
   const handleCopyLink = async () => {
     if (!shareUrl) return;
-    try {
-      await copyText(shareUrl);
-      markCopied('link');
-    } catch (err) {
-      setError(err.message);
-    }
+    await navigator.clipboard.writeText(shareUrl);
+    markCopied('link');
   };
 
   const handleCopyPlainText = async () => {
-    try {
-      await copyText(fullPlainText);
-      markCopied('text');
-    } catch (err) {
-      setError(err.message);
-    }
+    await navigator.clipboard.writeText(fullPlainText);
+    markCopied('text');
   };
 
   const handleCopyRichText = async () => {
@@ -120,7 +91,7 @@ export default function ShareModal({ isOpen, onClose, note, onPublished }) {
         }),
       ]);
     } catch {
-      await copyText(fullPlainText);
+      await navigator.clipboard.writeText(fullPlainText);
     }
     markCopied('rich');
   };
@@ -221,8 +192,22 @@ export default function ShareModal({ isOpen, onClose, note, onPublished }) {
       const imgData = canvas.toDataURL('image/png');
       const pdf = new jsPDF('p', 'mm', 'a4');
       const pageWidth = pdf.internal.pageSize.getWidth();
-      const pageHeight = (canvas.height * pageWidth) / canvas.width;
-      pdf.addImage(imgData, 'PNG', 0, 0, pageWidth, pageHeight);
+      const pageHeight = pdf.internal.pageSize.getHeight();
+      const imgHeight = (canvas.height * pageWidth) / canvas.width;
+
+      let heightLeft = imgHeight;
+      let position = 0;
+
+      pdf.addImage(imgData, 'PNG', 0, position, pageWidth, imgHeight);
+      heightLeft -= pageHeight;
+
+      while (heightLeft > 0) {
+        position = heightLeft - imgHeight;
+        pdf.addPage();
+        pdf.addImage(imgData, 'PNG', 0, position, pageWidth, imgHeight);
+        heightLeft -= pageHeight;
+      }
+
       pdf.save(`${safeName}.pdf`);
     } catch (err) {
       setError(err.message || 'Failed to export PDF');

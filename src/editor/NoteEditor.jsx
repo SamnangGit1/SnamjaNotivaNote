@@ -249,6 +249,7 @@ export default function NoteEditor({
   const [isDrawingOpen, setIsDrawingOpen] = useState(false);
   const [isSymbolModalOpen, setIsSymbolModalOpen] = useState(false);
   const [isLayersOpen, setIsLayersOpen] = useState(false);
+  const [showToolbar, setShowToolbar] = useState(true);
   const [floatingObjects, setFloatingObjects] = useState(
     () => note?.floatingObjects || [],
   );
@@ -311,13 +312,9 @@ export default function NoteEditor({
   const [textBoxDraft, setTextBoxDraft] = useState(null);
   const saveTimerRef = useRef(null);
   const currentNoteIdRef = useRef(null);
-  const pendingEditorContentRef = useRef(null);
   const textBoxDrawStartRef = useRef(null);
 
   const editor = useEditor({
-    // Create the ProseMirror view after the React component mounts. This avoids
-    // exposing a half-mounted editor to effects during Safari/WebKit startup.
-    immediatelyRender: false,
     parseOptions: { preserveWhitespace: 'full' },
     extensions: [
       StarterKit,
@@ -442,26 +439,19 @@ export default function NoteEditor({
   useEffect(() => {
     if (!note) {
       currentNoteIdRef.current = null;
-      pendingEditorContentRef.current = null;
       setTitle('');
-      if (editor && !editor.isDestroyed) editor.commands.setContent('');
+      editor?.commands.setContent('');
       return;
     }
 
     if (currentNoteIdRef.current !== note.id) {
       currentNoteIdRef.current = note.id;
       setTitle(note.title || '');
-      pendingEditorContentRef.current = { id: note.id, content: note.content || '' };
-    }
-
-    const pendingContent = pendingEditorContentRef.current;
-    if (editor && !editor.isDestroyed && pendingContent?.id === note.id) {
-      if (editor.getHTML() !== pendingContent.content) {
-        editor.commands.setContent(pendingContent.content, false, {
+      if (editor && editor.getHTML() !== (note.content || '')) {
+        editor.commands.setContent(note.content || '', false, {
           preserveWhitespace: 'full',
         });
       }
-      pendingEditorContentRef.current = null;
     }
   }, [note, editor]);
 
@@ -493,7 +483,7 @@ export default function NoteEditor({
       w: 220,
       h: 220,
       rotation: 0,
-      zIndex: maxZ + 1,
+      zIndex: Math.max(10, maxZ + 1),
       wrapMode: 'in-front',
       positionMode: 'fix-position',
       locked: false,
@@ -658,6 +648,16 @@ export default function NoteEditor({
       </header>
 
       {/* Rich Text Toolbar */}
+      <div className="flex items-center justify-end border-b border-stone-200 bg-stone-50/70 px-3 py-1 dark:border-neutral-800 dark:bg-neutral-900/70">
+        <button
+          type="button"
+          onClick={() => setShowToolbar((v) => !v)}
+          className="rounded-md px-2 py-0.5 text-[11px] font-medium text-stone-500 hover:bg-stone-200/60 dark:text-neutral-400 dark:hover:bg-neutral-800"
+        >
+          {showToolbar ? 'Hide Toolbar ▲' : 'Show Toolbar ▼'}
+        </button>
+      </div>
+      {showToolbar && (
       <EditorToolbar
         editor={editor}
         onInsertImage={handleInsertImage}
@@ -667,6 +667,7 @@ export default function NoteEditor({
         onInsertTextBox={handleInsertTextBox}
         onStartDrawTextBox={() => setIsTextBoxDrawing(true)}
       />
+      )}
 
       {/* Editor Content Area */}
       <div className="flex-1 overflow-y-auto px-6 sm:px-10 py-6">
@@ -764,7 +765,7 @@ export default function NoteEditor({
             w: 72,
             h: 72,
             rotation: 0,
-            zIndex: maxZ + 1,
+            zIndex: Math.max(10, maxZ + 1),
             locked: false,
             visible: true,
           };

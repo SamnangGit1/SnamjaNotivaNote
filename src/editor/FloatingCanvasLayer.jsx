@@ -128,14 +128,9 @@ export default function FloatingCanvasLayer({
     const origY = obj.y;
     const rect = containerRef.current?.getBoundingClientRect();
 
-    let rafId = null;
-    let latestEv = null;
-
-    const applyMove = () => {
-      rafId = null;
-      if (!latestEv) return;
-      let nextX = origX + (latestEv.clientX - startX);
-      let nextY = origY + (latestEv.clientY - startY);
+    const onMove = (ev) => {
+      let nextX = origX + (ev.clientX - startX);
+      let nextY = origY + (ev.clientY - startY);
       let snapX = null;
       let snapY = null;
 
@@ -150,27 +145,14 @@ export default function FloatingCanvasLayer({
       updateObj(obj.id, { x: Math.round(nextX), y: Math.round(nextY) });
     };
 
-    const onMove = (ev) => {
-      latestEv = ev;
-      if (rafId === null) {
-        rafId = requestAnimationFrame(applyMove);
-      }
-    };
-
     const onUp = () => {
-      if (rafId !== null) {
-        cancelAnimationFrame(rafId);
-        rafId = null;
-      }
       setSnapLines({ x: null, y: null });
       window.removeEventListener('pointermove', onMove);
       window.removeEventListener('pointerup', onUp);
-      window.removeEventListener('pointercancel', onUp);
     };
 
     window.addEventListener('pointermove', onMove);
     window.addEventListener('pointerup', onUp);
-    window.addEventListener('pointercancel', onUp);
   };
 
   const startResize = (e, obj, dir) => {
@@ -455,14 +437,14 @@ export default function FloatingCanvasLayer({
                       <div
                         key={dir}
                         onPointerDown={(e) => startResize(e, obj, dir)}
-                        className={`absolute h-3 w-3 rounded-full border-2 border-white bg-amber-500 shadow ${pos}`}
+                        className={`absolute h-3.5 w-3.5 touch-none rounded-full border-2 border-white bg-amber-500 shadow ${pos}`}
                       />
                     );
                   })}
                   <div
                     onPointerDown={(e) => startRotate(e, obj)}
                     title="Rotate"
-                    className="absolute -bottom-7 left-1/2 flex h-5 w-5 -translate-x-1/2 cursor-grab items-center justify-center rounded-full bg-white text-amber-600 shadow ring-1 ring-stone-300"
+                    className="absolute -bottom-7 left-1/2 flex h-5 w-5 -translate-x-1/2 cursor-grab touch-none items-center justify-center rounded-full bg-white text-amber-600 shadow ring-1 ring-stone-300"
                   >
                     <RotateCw className="h-3 w-3" />
                   </div>

@@ -234,10 +234,6 @@ export default function Sidebar({
           <Settings className="w-4 h-4" />
           <span>Settings</span>
         </button>
-        <p className="px-3 pt-2 text-[10px] leading-relaxed text-stone-400 dark:text-neutral-500">
-          © {new Date().getFullYear()} Mr. Samnang Form
-          <span className="block">CEO, VSTechGroup</span>
-        </p>
       </div>
     </aside>
   );
