@@ -1,4 +1,6 @@
-const CACHE_NAME = 'snamja-notiva-shell-v1';
+// Bump this when changing the cached shell so existing installations discard
+// responses from older deployments.
+const CACHE_NAME = 'snamja-notiva-shell-v2';
 const APP_SHELL = ['/', '/manifest.webmanifest', '/icon-192.png', '/icon-512.png', '/apple-touch-icon.png', '/og-image.png'];
 
 self.addEventListener('install', (event) => {
@@ -21,20 +23,9 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   if (request.method !== 'GET' || url.origin !== self.location.origin) return;
 
-  // Only cache the app shell and versioned static files. Never cache API or note data.
-  const isStaticAsset = /\.(?:js|css|png|svg|webmanifest|woff2?|ttf)$/i.test(url.pathname);
-  if (isStaticAsset) {
-    event.respondWith(
-      caches.match(request).then((cached) => cached || fetch(request).then((response) => {
-        if (response.ok) {
-          const copy = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
-        }
-        return response;
-      })),
-    );
-    return;
-  }
+  // Let Vercel serve build assets directly. Caching hashed bundles here can
+  // leave an old HTML fallback cached under a JavaScript URL after a deploy.
+  if (/\.(?:js|css|png|svg|webmanifest|woff2?|ttf)$/i.test(url.pathname)) return;
 
   if (request.mode === 'navigate') {
     event.respondWith(fetch(request).catch(() => caches.match('/')));
